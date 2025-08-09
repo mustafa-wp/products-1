@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ecommerce-Cart</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <style>
+        img {
+            height: 100px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 768px) {
+            .img-fluid {
+                max-width: 100%;
+                max-height: 245px;
+                height: 239px;
+                width: 100%;
+                object-fit: contain;
+                margin: 50px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container mt-4">
+        <h2 class="mb-4">Your-Cart</h2>
+        <div id="cart-items"></div>
+        <h4 class="mt-4">Total: $<span id="total-price">0.00</span></h4>
+        <button class="btn btn-success mt-3" onclick="checkout()">Purchase Order</button>
+        <button class="btn btn-secondary mt-3 ml-2" onclick="continueShopping()">Continue Shopping</button>
+        <button class="btn btn-danger mt-3 ml-2" onclick="clearCart()">Clear All</button>
+    </div>
+
+    <script>
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function renderCart() {
+            const cartDiv = document.getElementById('cart-items');
+            cartDiv.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                cartDiv.innerHTML = '<p>Your cart is empty.</p>';
+                document.getElementById('total-price').textContent = '0.00';
+                localStorage.removeItem('cart');
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                total += item.price * item.quantity;
+                const row = document.createElement('div');
+                row.className = 'row mb-3 align-items-center border-bottom pb-2';
+                row.innerHTML = `
+        <div class="col-md-2"><img src="${item.image}" class="img-fluid" /></div>
+        <div class="col-md-3">${item.title}</div>
+        <div class="col-md-2">$${item.price.toFixed(2)}</div>
+        <div class="col-md-2">
+          <button class="btn btn-sm btn-danger" onclick="decrease(${index})">-</button>
+          <span class="mx-2">${item.quantity}</span>
+          <button class="btn btn-sm btn-primary" onclick="increase(${index})">+</button>
+        </div>
+        <div class="col-md-2">$${(item.price * item.quantity).toFixed(2)}</div>
+        <div class="col-md-1">
+          <button class="btn btn-sm btn-outline-danger" onclick="removeItem(${index})">Remove</button>
+        </div>
+      `;
+                cartDiv.appendChild(row);
+            });
+
+            document.getElementById('total-price').textContent = total.toFixed(2);
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function increase(index) {
+            cart[index].quantity += 1;
+            renderCart();
+        }
+
+        function decrease(index) {
+            if (cart[index].quantity > 1) {
+                cart[index].quantity -= 1;
+            }
+            renderCart();
+        }
+
+
+        function removeItem(index) {
+            if (confirm("Remove this item from cart?")) {
+                cart.splice(index, 1);
+                renderCart();
+            }
+        }
+
+        function clearCart() {
+            if (confirm("Are you sure you want to clear the entire cart?")) {
+                cart = [];
+                localStorage.removeItem('cart');
+                renderCart();
+            }
+        }
+
+        function continueShopping() {
+            window.location.href = "index.html";
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert("Cart is empty.");
+                return;
+            }
+            alert("Thank you for your purchase!");
+            localStorage.removeItem('cart');
+            window.location.href = "index.html";
+        }
+
+        renderCart();
+    </script>
+
+</body>
+
+</html>
